@@ -1,6 +1,7 @@
 # Loading libraries
 library(TwoSampleMR)
 library(dplyr)
+library(data.table) # needed for fwrite
 
 # Reading in dataset
 harmonised_dataset <- read.csv('harmonised_dataset.csv')
@@ -8,8 +9,8 @@ harmonised_dataset <- read.csv('harmonised_dataset.csv')
 ## Steiger filtering: confirms direction is protein -> AD, not reverse
 
 # Adding sample sizes onto the exposure and outcome datasets for test
-harmonised_dataset$samplesize.exposure <- 54219 
-harmonised_dataset$samplesize.outcome <- 788989 # got these from the papers
+harmonised_dataset$samplesize.exposure <- 34557 # UKB-PPP European discovery cohort
+harmonised_dataset$samplesize.outcome <- 487511 # Bellenguez stage I (85,934 cases + 401,577 controls)
 
 # Steiger filtering
 steiger_results <- directionality_test(harmonised_dataset) # assesses whether a SNP explains more variance in the outcome data than in the exposure data. If that is the case, the causal effect might be the other way around
@@ -164,8 +165,8 @@ cat('Risk increasing direction effect:', sum(high_conf$OR > 1))
 cat('Risk decreasing direction effect:', sum(high_conf$OR < 1))
 
 ## Assessing biggest OR effects
-biggest_OR <- which.max(ad$OR)
-cat('Highest ')
+biggest_OR <- which.max(high_conf$OR)
+cat('Highest OR:', high_conf$exposure[biggest_OR], round(high_conf$OR[biggest_OR], 2), '\n')
 
 # Saving results
 fwrite(high_conf, "mr_results.csv")
