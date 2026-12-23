@@ -5,14 +5,15 @@ library(data.table)
 library(ggplot2)
 library(patchwork)
 
+
 # reading in harmonised dataset
 harmonised <- read.csv('harmonised_genetic_coloc.csv')
 
 # Function that will run coloc for one protein
 run_coloc_protein <- function(protein_data, protein_name,
-                              n_protein = 54219,        # UKB-PPP sample size
-                              n_cases = 111326,          # Bellenguez cases
-                              n_controls = 677663) {     # Bellenguez controls
+                              n_protein = 34557,        # UKB-PPP European discovery cohort
+                              n_cases = 85934,           # Bellenguez stage I cases (39,106 diagnosed + 46,828 proxy)
+                              n_controls = 401577) {     # Bellenguez stage I controls
   # Compute MAF (coloc needs MAF, not EAF)
   protein_data$maf <- pmin(protein_data$eaf.exposure, 
                            1 - protein_data$eaf.exposure)
@@ -134,7 +135,7 @@ for (protein in c("APOE", "APOC1")) {
   
   result <- run_coloc_protein(
     protein_data, protein,
-    n_protein = 54219,
+    n_protein = 34557,
     n_cases = n_cases_kunkle,
     n_controls = n_controls_kunkle
   )
